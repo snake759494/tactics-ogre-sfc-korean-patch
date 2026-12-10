@@ -1,0 +1,8 @@
+work/
+*.sfc
+*.smc
+*.xdelta
+*.ttf
+*.state
+*.dll
+__pycache__/
