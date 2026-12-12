@@ -9,7 +9,7 @@ def load_ko():
     for f in sorted(glob.glob(str(W / 'data/tr/ko_*.txt'))):
         cur = None; buf = []
         for line in open(f, encoding='utf-8').read().split('\n') + ['### END']:
-            m = re.match(r'### (\d+)', line)
+            m = re.match(r'### (\d+|END)', line)
             if m:
                 if cur is not None: texts[cur] = '\n'.join(buf).rstrip('\n')
                 cur = None if line == '### END' else int(m.group(1)); buf = []
@@ -24,14 +24,14 @@ def load_dict():
             if ':' in l:
                 i, t = l.split(':', 1); d[int(i, 16)] = t
     return d
-FIX = {'屍術師': '사령술사', '시술사': '사령술사', '달무드': '다르무드', '오벨로': '오베로', '사르디안': '살디안', '레시 리몽': '레시 리몬', '도널트': '도날트', '박스타인': '백스타인', '슈퍼 노바': '슈퍼노바', '무념의 디다로': '원통한 디다로', '다룸': '다르무드', '시술사': '사령술사'}
+FIX = {'屍術師': '사령술사', '시술사': '사령술사', '달무드': '다르무드', '오벨로': '오베로', '사르디안': '살디안', '레시 리몽': '레시 리몬', '도널트': '도날트', '박스타인': '백스타인', '슈퍼 노바': '슈퍼노바', '무념의 디다로': '원통한 디다로', '다룸': '다르무드', '시술사': '사령술사', '알모리카': '아르모리카', '론웨이': '론웨'}
 def fix(t):
     for a, b in FIX.items(): t = t.replace(a, b)
     return t
 if __name__ == '__main__':
     b = build.Builder(); bad = []
     texts = {i: fix(t) for i, t in load_ko().items()}
-    words = dict(load_dict())
+    words = {i: fix(t) for i, t in load_dict().items()}
     grid = json.load(open(W / 'data/namegrid.json', encoding='utf-8'))
     namesyl = set(grid)
     for i in range(0x0D9, 0x4B6):
