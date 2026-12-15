@@ -28,9 +28,34 @@ FIX = {'屍術師': '사령술사', '시술사': '사령술사', '달무드': '�
 def fix(t):
     for a, b in FIX.items(): t = t.replace(a, b)
     return t
+def cells(s): return len(re.sub(r'\{[^}]*\}', '', s.replace('{18:0D}', '데님')))
+def pad_icon(i, t):
+    """쪽 넘김 아이콘(창 오른쪽 아래 2칸)이 글자를 덮지 않게 한다.
+    창 폭은 가장 긴 줄에 맞춰지므로, 쪽 마지막 줄이 폭에 꽉 차면 원본처럼 줄 끝에 공백을 붙여 창을 넓힌다"""
+    ls = t.split('\n'); W = max(map(cells, ls)); over = []
+    if 182 <= i < 1000 and (len(ls) > 1 or i < 480):      # 도움말: 2줄(또는 4줄)마다 쪽이 넘어간다. 물건 설명은 뒤에 속성 쪽이 붙는다
+        ends = [k for k in range(len(ls)) if k % 2 or len(ls) == 1]; lim = 22
+        if i >= 480 and len(ls) % 2 == 0: ends = ends[:-1]
+    elif 1930 <= i < 5579 and not 5273 <= i < 5362 and any(l[:1] in ('「', '『') for l in ls):
+        pg = []; seen = False
+        for k, l in enumerate(ls):
+            q = l[:1] in ('「', '『')
+            if k == 0 or (q and seen): pg.append([]); seen = False if k == 0 else seen
+            pg[-1].append(k); seen |= q
+        h = max(map(len, pg)); ends = [p[-1] for p in pg[:-1] if len(p) == h]; lim = 19
+    else: return t, over
+    for k in ends:
+        n = cells(ls[k])
+        if n > W - 2:
+            if n + 2 > lim: over.append(ls[k])
+            else: ls[k] += '　' * 2
+    return '\n'.join(ls), over
 if __name__ == '__main__':
     b = build.Builder(); bad = []
     texts = {i: fix(t) for i, t in load_ko().items()}
+    for i in texts:
+        texts[i], ov = pad_icon(i, texts[i])
+        for l in ov: print('아이콘 겹침', i, l)
     words = {i: fix(t) for i, t in load_dict().items()}
     grid = json.load(open(W / 'data/namegrid.json', encoding='utf-8'))
     namesyl = set(grid)
@@ -56,6 +81,8 @@ if __name__ == '__main__':
         if i < lz.GLYPH_COUNT: return bytes(lz.glyph(i)[0])
         return bytes(32)
     statfont.apply(b, raw)
+    import savefix
+    print('이름 변환표 추가/복구 패턴', savefix.apply(b, [words.get(i, '') for i in range(0x0D9, 0x4B6)]))
     import cmdlabel, ctitle
     ctitle.apply(b)
     import vcond
@@ -65,6 +92,8 @@ if __name__ == '__main__':
     import wmap, slabel
     slabel.apply(b)
     wmap.apply(b)
+    import btnlabel
+    btnlabel.apply(b)
     cmdlabel.apply(b, [words.get(i, '') for i in range(0x6C6, 0x6E0)])
     out = sys.argv[1] if len(sys.argv) > 1 else str(W / 'out/ko.sfc')
     print('texts', len(ok), 'dict', len(okw), 'hangul', len(b.hangul), 'bad', len(bad), b.finish(out))

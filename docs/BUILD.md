@@ -12,7 +12,7 @@
 2. 원문 추출: `python tools/textdump.py` → 대사·사전 원문 목록
 3. 번역 대본을 같은 번호로 작성
 4. 빌드: `python tools/make.py out/ko.sfc`
-   - `statfont` → `cmdlabel` → `ctitle` → `vcond` → `xlabel` → `wmap` → `slabel` 순서로 그림 글자 모듈을 적용합니다.
+   - `statfont` → `savefix` → `ctitle` → `vcond` → `xlabel` → `slabel` → `wmap` → `btnlabel` → `cmdlabel` 순서로 그림 글자 모듈을 적용합니다.
 5. xdelta: `xdelta3 -e -0 -s 원본.sfc out/ko.sfc 패치.xdelta`
 
 ## 검수 도구

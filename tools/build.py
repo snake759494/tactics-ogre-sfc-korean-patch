@@ -59,10 +59,13 @@ class Builder:
         """세이브 데이터의 이름은 글자당 10비트(코드 0x3FF 이하)로 저장되므로
         유닛 이름에 쓰일 수 있는 음절은 0x160~0x3FF(번역문에서 쓰지 않는 한자 코드)에 배정"""
         used = set(TWOBYTE.values()) | {0x11E}
-        low = [c for c in range(0x160, 0x400) if c not in used]
-        for ch in sorted(chars):
-            assert ch not in self.hangul
-            self.hangul[ch] = low.pop(0)
+        # 코드 배정은 세이브에 저장되므로 버전이 바뀌어도 고정한다(data/lowcodes.json). 새 음절만 뒤에 덧붙인다
+        fix = WORK / 'data' / 'lowcodes.json'
+        self.hangul.update(json.load(open(fix, encoding='utf-8')))
+        low = [c for c in range(0x160, 0x400) if c not in used and c not in self.hangul.values()]
+        new = [ch for ch in sorted(chars) if ch not in self.hangul]
+        for ch in new: self.hangul[ch] = low.pop(0)
+        if new: json.dump(self.hangul, open(fix, 'w', encoding='utf-8'), ensure_ascii=False)
 
     def encode(self, text):
         out = bytearray(); i = 0

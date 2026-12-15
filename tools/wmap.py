@@ -45,7 +45,7 @@ def tile4(a):
             for p in range(4):
                 if v >> p & 1: b[(p // 2) * 16 + y * 2 + (p & 1)] |= 0x80 >> x
     return bytes(b)
-BIG = [('Galmuri11-Bold.ttf', 12), ('Galmuri11-Condensed.ttf', 12), ('Galmuri9.ttf', 10), ('Galmuri7.ttf', 8)]
+BIG = [('Galmuri11-Condensed.ttf', 12), ('Galmuri9.ttf', 10), ('Galmuri7.ttf', 8)]
 def names(ko):
     out = []
     for i in range(36):

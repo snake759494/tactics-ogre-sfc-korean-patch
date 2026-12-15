@@ -51,8 +51,12 @@ def encode(data):
             k += 1
         out.append(flag); out += body
     return bytes(out)
+# 표의 26번 이후: 편성·상점 화면이 쓰는 메뉴 라벨 (26~31, 56~ 은 빈 칸)
+MORE = [''] * 6 + ['클래스체인지', '제명', '유닛정리', 'S스테이터스', '주문서', 'L스테이터스', '전투', '상점', '워렌리포트', '트레이닝',
+        '인포메이션', '서치', '세이브', '로드', '동지모집', '경매', '맵으로귀환', '구입', '매각', '확대/축소표시', '아이템', '주문서', '동지모집', '경매', '', '']
 def apply(b, words):
     """words: 26개 한국어 라벨"""
+    words = list(words) + MORE
     hdr = b.alloc(bytes([1, 4, 0x00, 0x01]) + bytes(0x1000))
     datas = [encode(to2bpp(render(t))) for t in words]
     # 데이터는 한 뱅크에
@@ -68,3 +72,8 @@ def apply(b, words):
     o = l2p(0x8D82EB); assert r[o:o + 2] == b'\xA9\xA5'; r[o + 1] = H >> 16
     o = l2p(0x8D82FB); assert r[o:o + 4] == b'\xBF\xB9\xBB\xA4'; r[o + 1:o + 4] = pt.to_bytes(3, 'little')
     o = l2p(0x8D8302); assert r[o:o + 2] == b'\xA9\xA4'; r[o + 1] = bank
+    # 편성·상점 화면(9E:BA2F)도 같은 표를 쓴다
+    o = l2p(0x9EBA2F); assert r[o:o + 3] == b'\xA0\x07\xBC'; r[o + 1:o + 3] = (H & 0xFFFF).to_bytes(2, 'little')
+    assert r[o + 5:o + 7] == b'\xA9\xA5'; r[o + 6] = H >> 16
+    o = l2p(0x9EBA53); assert r[o:o + 4] == b'\xBF\xB9\xBB\xA4'; r[o + 1:o + 4] = pt.to_bytes(3, 'little')
+    o = l2p(0x9EBA5A); assert r[o:o + 2] == b'\xA9\xA4'; r[o + 1] = bank
