@@ -3,7 +3,7 @@ import sys, re, json, hashlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import script as S
-from lz import rom as ROM0, GLYPH_TABLE, GLYPH_COUNT
+from lz import rom as ROM0, GLYPH_TABLE, GLYPH_COUNT, glyph
 from dis65 import l2p, p2l
 import kfont
 
@@ -26,6 +26,7 @@ for i in range(26):
     TWOBYTE[chr(97 + i)] = 0x141 + i
     TWOBYTE[chr(0xFF21 + i)] = 0x127 + i
     TWOBYTE[chr(0xFF41 + i)] = 0x141 + i
+SYMBOLS = set(TWOBYTE.values())   # 문장부호·영문: 그림자 없이 다시 넣는다
 # 한글 코드 풀: 비어 있는 0x800~0xA7F, 확장 0xB80~0xFFF
 POOL = list(range(0x800, 0xA80)) + list(range(0xB80, 0x1000))
 import os
@@ -139,6 +140,9 @@ class Builder:
         for ch, code in self.hangul.items():
             g = kfont.to2bpp(kfont.bitmap(ch))
             a = p2l(self.alloc(self.lz_literal(g))) | 0x800000
+            k = (code - 0x100) * 3; table[k:k + 3] = bytes([a & 0xFF, (a >> 8) & 0xFF, a >> 16])
+        for code in sorted(SYMBOLS):
+            a = p2l(self.alloc(self.lz_literal(kfont.crisp(glyph(code - 0x100)[0])))) | 0x800000
             k = (code - 0x100) * 3; table[k:k + 3] = bytes([a & 0xFF, (a >> 8) & 0xFF, a >> 16])
         # 빈 칸은 첫 글리프(마침표) 대신 공백 글리프로
         sp = p2l(self.alloc(self.lz_literal(bytes(32)))) | 0x800000

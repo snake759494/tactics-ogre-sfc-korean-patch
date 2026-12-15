@@ -1,30 +1,20 @@
-"""한글 글리프 생성: 갈무리11 Condensed (7x11) -> 8x16 2bpp + 대각선 그림자"""
+"""한글 글리프 생성: 갈무리11 Condensed를 원래 크기(7x11) 그대로 8x16 칸에 그린다.
+글자는 전부 한 가지 색(색1). 원본식 대각선 그림자(색3)와 겹침 중간색(색2)은 획 사이를 메워 흐려 보이므로 쓰지 않는다"""
 from PIL import Image, ImageFont, ImageDraw
 import numpy as np
 from pathlib import Path
-FONT=ImageFont.truetype(str(Path(__file__).resolve().parent.parent/'fonts'/'Galmuri11-Condensed.ttf'),12)
-_cache={}
+FONT = ImageFont.truetype(str(Path(__file__).resolve().parent.parent / 'fonts' / 'Galmuri11-Condensed.ttf'), 12)   # 12px = 픽셀 1:1
+_cache = {}
 def bitmap(ch):
     """8x16 1bpp (bool). 글자는 x=0..6, y=2..12에 위치"""
     if ch in _cache: return _cache[ch]
-    im=Image.new('L',(32,32));d=ImageDraw.Draw(im);d.text((8,8),ch,font=FONT,fill=255)
-    a=np.array(im)>127
-    ref=Image.new('L',(32,32));ImageDraw.Draw(ref).text((8,8),'한',font=FONT,fill=255)
-    r=np.array(ref)>127; ry,rx=np.where(r); top=ry.min(); left=rx.min()
-    g=np.zeros((16,8),bool)
-    ys,xs=np.where(a)
-    for y,x in zip(ys,xs):
-        gy=y-top+2; gx=x-left
-        if 0<=gy<16 and 0<=gx<8: g[gy,gx]=True
-    _cache[ch]=g; return g
+    im = Image.new('L', (8, 16)); ImageDraw.Draw(im).text((0, 1), ch, font=FONT, fill=255)
+    _cache[ch] = np.array(im) > 127
+    return _cache[ch]
 def to2bpp(g):
-    """원본 규칙: 색1=글자, 그림자(+1,+1)=색3, 글자∧그림자=색2"""
-    sh=np.zeros_like(g); sh[1:,1:]=g[:-1,:-1]
-    col=np.where(g&sh,2,np.where(g,1,np.where(sh,3,0)))
-    out=bytearray()
-    for y in range(16):
-        p0=p1=0
-        for x in range(8):
-            c=col[y,x]; p0|=(c&1)<<(7-x); p1|=((c>>1)&1)<<(7-x)
-        out+=bytes([p0,p1])
+    return b''.join(bytes([int(np.packbits(r)[0]), 0]) for r in g)
+def crisp(d):
+    """원본 2bpp 글자: 겹침색(2)은 글자색(1)으로, 그림자(3)는 투명으로"""
+    out = bytearray(d)
+    for k in range(0, len(d), 2): out[k] = d[k] ^ d[k + 1]; out[k + 1] = 0
     return bytes(out)

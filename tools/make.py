@@ -80,9 +80,11 @@ if __name__ == '__main__':
     def raw(i):
         c = i + 0x100
         if c in inv: return kfont.to2bpp(kfont.bitmap(inv[c]))
-        if i < lz.GLYPH_COUNT: return bytes(lz.glyph(i)[0])
+        if i < lz.GLYPH_COUNT: g = bytes(lz.glyph(i)[0]); return kfont.crisp(g) if c in build.SYMBOLS else g
         return bytes(32)
     statfont.apply(b, raw)
+    import crisp
+    crisp.apply(b)
     import savefix
     print('이름 변환표 추가/복구 패턴', savefix.apply(b, [words.get(i, '') for i in range(0x0D9, 0x4B6)]))
     import cmdlabel, ctitle
