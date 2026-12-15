@@ -14,7 +14,7 @@
 2. xdeltaUI 같은 도구로 xdelta를 적용합니다. (Patch = xdelta, Source File = 원본 롬, Output File = 새 파일명)
    - 명령줄:
      ```
-     xdelta3 -d -s "Tactics Ogre - Let Us Cling Together (Japan) (Rev 2).sfc" TacticsOgre_KO_v1.4.xdelta "Tactics Ogre - Let Us Cling Together (Korean).sfc"
+     xdelta3 -d -s "Tactics Ogre - Let Us Cling Together (Japan) (Rev 2).sfc" TacticsOgre_KO_v1.5.xdelta "Tactics Ogre - Let Us Cling Together (Korean).sfc"
      ```
 3. 만들어진 `.sfc` 를 에뮬레이터(Snes9x, bsnes, Mesen 등)에서 실행합니다. (롬이 4MB로 늘어납니다.)
 
@@ -23,21 +23,21 @@
 | 원본 롬 크기 | 3,145,728 바이트 |
 | 원본 롬 MD5 | `e60fef5d311e06ab16a127f1c7718958` |
 | 원본 롬 SHA-1 | `93e975f1e59004ba3da5646c57a721e8ff34b3a0` |
-| xdelta 크기 | 358,121 바이트 |
-| xdelta SHA-256 | `11491cd6ddad8d67f4d4002d3beb7a6faf78d32dfe2142172640ca9168f4cb4f` |
+| xdelta 크기 | 360,517 바이트 |
+| xdelta SHA-256 | `a50f66231699fefc70cb23fede5e01d2d78ad0063d1b3661e9303cc498ff295b` |
 | 결과 롬 크기 | 4,194,304 바이트 |
-| 결과 롬 MD5 | `e1f05d22bd8267ff05532c1d23e84bca` |
-| 결과 롬 SHA-256 | `38934ab3ebb1f08ef4cba80541f6a0eeea0440c9c96deb1872f8c3bf908fb121` |
+| 결과 롬 MD5 | `08344882225eddfce91276a0933a44d9` |
+| 결과 롬 SHA-256 | `f2ef25737f09315951c3b53ff12c984a2d4440246e99dbe8b38fc3efea2f1ebe` |
 
 ## 주의
 - 원본에서 만든 **상태저장(세이브 스테이트)** 과 원본 세이브 파일(.srm)은 쓰지 마세요. 글자 코드가 달라 이름이 깨집니다. 새로 시작하세요.
-- 이전 버전(v1.1~v1.3)의 **세이브 파일(.srm)** 은 v1.4에서 그대로 이어서 쓸 수 있고, `•`로 깨져 저장된 캐릭터 이름도 불러올 때 복구됩니다. 상태저장은 이미 깨진 글자까지 저장되어 있으므로, 게임 안에서 저장한 뒤 불러오는 편이 안전합니다.
+- 이전 버전(v1.1~v1.4)의 **세이브 파일(.srm)** 은 v1.5에서 그대로 이어서 쓸 수 있고, `•`로 깨져 저장된 캐릭터 이름도 불러올 때 복구됩니다. 상태저장은 이미 깨진 글자까지 저장되어 있으므로, 게임 안에서 저장한 뒤 불러오는 편이 안전합니다.
 - xdelta는 압축하지 않은 형식입니다.
 
 ## 한글화 내용
 - 본편 대사·이벤트·튜토리얼·워렌 리포트·도움말 등 **문장 5,607개 전체** 직접 번역 (기계 번역 사용하지 않음)
 - 유닛·클래스·아이템·마법·특수 기술·지명 등 **단어 2,509개**
-- 한글 1,177자 글꼴 (갈무리11 Condensed 원래 크기, 단색)
+- 한글 1,177자 글꼴 (갈무리11 Condensed 원래 크기, 단색 글자 + 그림자)
 - 이름 입력판 한글화, 세이브 데이터에 한글 이름 저장
 - 그림 글자: 전투 커맨드 라벨 26개, 「승리 조건」, 장(章) 제목 7개, 월드맵 지명 36개와 날짜, 상태 패널 「X:커맨드」, 편성·출격·장비 화면의 버튼 안내와 장비 부위
 

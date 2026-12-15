@@ -1,14 +1,14 @@
 {
-  "version": "v1.4",
+  "version": "v1.5",
   "game": "Tactics Ogre - Let Us Cling Together (Japan) (Rev 2)",
   "patches": [
     {
-      "xdelta": "TacticsOgre_KO_v1.4.xdelta",
+      "xdelta": "TacticsOgre_KO_v1.5.xdelta",
       "xdelta_hash": {
-        "size": 358121,
-        "md5": "e9cadb9fe4fb547351b448299771d29a",
-        "sha1": "5cda70bf0b70e0ff9c017398b869e6fd911643ea",
-        "sha256": "11491cd6ddad8d67f4d4002d3beb7a6faf78d32dfe2142172640ca9168f4cb4f"
+        "size": 360517,
+        "md5": "d0f7e9c1a576d98e6c53d1da08911b91",
+        "sha1": "b38fc2b4c4f885f11d05b9003a50cccc6ec345dc",
+        "sha256": "a50f66231699fefc70cb23fede5e01d2d78ad0063d1b3661e9303cc498ff295b"
       },
       "source": {
         "size": 3145728,
@@ -18,9 +18,9 @@
       },
       "result": {
         "size": 4194304,
-        "md5": "e1f05d22bd8267ff05532c1d23e84bca",
-        "sha1": "f1932dd4f24ad527a3bc93103325c86807cbea67",
-        "sha256": "38934ab3ebb1f08ef4cba80541f6a0eeea0440c9c96deb1872f8c3bf908fb121"
+        "md5": "08344882225eddfce91276a0933a44d9",
+        "sha1": "73026ed149ddd2a64ebdb55047f12e920baec43a",
+        "sha256": "f2ef25737f09315951c3b53ff12c984a2d4440246e99dbe8b38fc3efea2f1ebe"
       }
     }
   ]

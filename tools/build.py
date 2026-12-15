@@ -26,7 +26,7 @@ for i in range(26):
     TWOBYTE[chr(97 + i)] = 0x141 + i
     TWOBYTE[chr(0xFF21 + i)] = 0x127 + i
     TWOBYTE[chr(0xFF41 + i)] = 0x141 + i
-SYMBOLS = set(TWOBYTE.values())   # 문장부호·영문: 그림자 없이 다시 넣는다
+SYMBOLS = set(TWOBYTE.values())   # 문장부호·영문: 중간색 없이 다시 넣는다
 # 한글 코드 풀: 비어 있는 0x800~0xA7F, 확장 0xB80~0xFFF
 POOL = list(range(0x800, 0xA80)) + list(range(0xB80, 0x1000))
 import os
