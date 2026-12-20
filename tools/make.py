@@ -39,12 +39,10 @@ def pad_icon(i, t):
         ends = [k for k in range(len(ls)) if k % 2 or len(ls) == 1]; lim = 22
         if i >= 480 and len(ls) % 2 == 0: ends = ends[:-1]
     elif (1360 <= i < 1480 or 1830 <= i < 5579) and any(l[:1] in ('「', '『') for l in ls):
-        pg = []; seen = False
+        # 대사 창은 괄호와 관계없이 3줄마다 넘어간다. 괄호는 쪽 첫 줄(첫 쪽은 이름 다음 줄)에만 와야 한다
+        ends = list(range(2, len(ls) - 1, 3)); lim = 19
         for k, l in enumerate(ls):
-            q = l[:1] in ('「', '『')
-            if k == 0 or (q and seen): pg.append([]); seen = False if k == 0 else seen
-            pg[-1].append(k); seen |= q
-        h = max(map(len, pg)); ends = [p[-1] for p in pg[:-1] if len(p) == h]; lim = 19
+            if l[:1] in ('「', '『') and k % 3 and not (k == 1 and ls[0][:1] not in ('「', '『')): print('쪽 어긋남', i, k, l)
     else: return t, over
     for k in ends:
         n = cells(ls[k])
@@ -63,6 +61,8 @@ if __name__ == '__main__':
     namesyl = set(grid)
     for i in range(0x0D9, 0x4B6):
         namesyl |= {ch for ch in words.get(i, '') if '가' <= ch <= '힣'}
+    months = [words[i] + words[0x766] for i in range(0x850, 0x85F)]      # 기본 기사단 이름(생월 + 기사단)
+    namesyl |= set(''.join(months))
     b.reserve_low(namesyl)
     ok = {}
     for i, t in texts.items():
@@ -86,7 +86,7 @@ if __name__ == '__main__':
     import crisp
     crisp.apply(b)
     import savefix
-    print('이름 변환표 추가/복구 패턴', savefix.apply(b, [words.get(i, '') for i in range(0x0D9, 0x4B6)]))
+    print('이름 변환표 추가/복구 패턴', savefix.apply(b, [words.get(i, '') for i in range(0x0D9, 0x4B6)], months))
     import cmdlabel, ctitle
     ctitle.apply(b)
     import vcond

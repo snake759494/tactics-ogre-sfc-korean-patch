@@ -32,12 +32,15 @@ POOL = list(range(0x800, 0xA80)) + list(range(0xB80, 0x1000))
 import os
 if os.environ.get('POOLTEST'): POOL = list(range(0x600, 0x700))
 
+HIGH = WORK / 'data' / 'hicodes.json'
+
 
 class Builder:
     def __init__(self):
         self.rom = bytearray(ROM0) + bytearray(b'\xFF' * (0x400000 - len(ROM0)))
         self.hangul = {}      # 글자 -> 코드
-        self.npool = 0
+        # 번역문용 글자 번호도 버전이 바뀌어도 고정한다(에뮬레이터 상태 저장에 남은 글자가 바뀌지 않게)
+        self.high = json.load(open(HIGH, encoding='utf-8')) if HIGH.exists() else {}
         self.free = 0x300000  # 확장 영역 할당 포인터
 
     def alloc(self, data, align_bank=False):
@@ -52,7 +55,11 @@ class Builder:
         if ch in TWOBYTE: return TWOBYTE[ch]
         if '가' <= ch <= '힣':
             if ch not in self.hangul:
-                self.hangul[ch] = POOL[self.npool]; self.npool += 1
+                if ch not in self.high:
+                    used = set(self.high.values())
+                    self.high[ch] = next(c for c in POOL if c not in used)
+                    json.dump(self.high, open(HIGH, 'w', encoding='utf-8'), ensure_ascii=False)
+                self.hangul[ch] = self.high[ch]
             return self.hangul[ch]
         raise ValueError('사용할 수 없는 글자: %r' % ch)
 
@@ -101,6 +108,8 @@ class Builder:
         for i, t in texts.items():
             orig = S.text_bytes(i)
             trail = len(orig) - len(orig.rstrip(b'\x16'))  # 원문 끝 줄바꿈 수 유지
+            trail = max(0, trail - max(0, t.rstrip('\n').count('\n') - orig.rstrip(b'\x16\x00').count(b'\x16')))   # 번역이 늘어난 만큼 줄인다(빈 쪽 방지)
+            if 5575 <= i < 5607: trail = 0      # 힌트는 끝 줄바꿈이 빈 쪽을 만든다
             body = self.encode(t.rstrip('\n')) + b'\x16' * trail
             if orig.endswith(b'\x00') or True:
                 pass
@@ -137,7 +146,7 @@ class Builder:
         table = bytearray(n * 3)
         table[:GLYPH_COUNT * 3] = self.rom[GLYPH_TABLE:GLYPH_TABLE + GLYPH_COUNT * 3]
         blank = None
-        for ch, code in self.hangul.items():
+        for ch, code in sorted({(h, c) for h, c in self.high.items()} | set(self.hangul.items())):
             g = kfont.to2bpp(kfont.bitmap(ch))
             a = p2l(self.alloc(self.lz_literal(g))) | 0x800000
             k = (code - 0x100) * 3; table[k:k + 3] = bytes([a & 0xFF, (a >> 8) & 0xFF, a >> 16])
