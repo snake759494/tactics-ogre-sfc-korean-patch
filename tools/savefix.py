@@ -5,6 +5,7 @@ from dis65 import l2p, p2l
 TBL = 0x9E8000; N = 1024; LOST = 0x1CC // 2   # 표에 없는 글자는 원본이 이 번호('・')로 바꾼다
 SLOTS = Path(__file__).resolve().parent.parent / 'data' / 'nameslots.json'
 PREFER = ('오토', '지크', '클라라')           # 깨진 꼴이 여러 이름과 겹칠 때 먼저 고르는 이름(제보 세이브로 확인된 부대원)
+RENAME = {'쥬눈': '주넌'}                     # 번역이 바뀐 동료 이름: 옛 세이브에 글자로 남은 이름을 불러올 때 바꾼다
 def apply(b, names, months=()):
     """names: 사전의 유닛 이름들(옛 세이브에서 깨진 이름 복구용), months: 생월별 기본 기사단 이름 15개"""
     r = b.rom; o = l2p(TBL)
@@ -30,6 +31,9 @@ def apply(b, names, months=()):
             if not (0 < len(nm) <= 8) or any(ch not in low for ch in nm): continue
             lost = ix(t, nm)
             if lost != ix(T, nm): pats.setdefault(lost, set()).add(ix(T, nm))
+    for o_, n_ in RENAME.items():
+        for t in (old, v15):
+            if ix(t, o_) != ix(T, o_): pats.setdefault(ix(t, o_), set()).add(ix(T, n_))
     for nm in PREFER: pats[ix(old, nm)] = {ix(T, nm)}
     mon = {l for l, g in pats.items() if len(g) > 1 and g <= {ix(T, m) for m in months}}      # 생월로 고를 것
     P = [(l, g.copy().pop()) for l, g in pats.items() if l in mon or len(g) == 1]
@@ -40,9 +44,15 @@ def apply(b, names, months=()):
     md = p2l(b.alloc(b''.join(pad(ix(T, m)) for m in months) or bytes(16))) | 0x800000
     from statfont import asm, L, W
     org = p2l(b.free) | 0x800000
+    ren = []                                                 # X=이름(번호열). 이름 전체가 같을 때만 바꾼다
+    for k, (o_, n_) in enumerate(RENAME.items()):
+        assert len(o_) == len(n_) < 8
+        for j, v in enumerate(ix(T, o_) + (0,)): ren += [b'\xBD' + W(j * 2) + b'\xC9' + W(v), ('b', 0xD0, 'rn%d' % k)]
+        for j, v in enumerate(ix(T, n_)): ren += [b'\xA9' + W(v) + b'\x9D' + W(j * 2)]
+        ren += [('lab', 'rn%d' % k)]
     code = [b'\xC2\x30\xA0\x00\x00']                         # Y=글자 오프셋: '・'가 있을 때만 검사
     code += [('lab', 'c'), b'\x84\x00\x8A\x18\x65\x00\xA8\xB9\x00\x00', ('b', 0xF0, 'no'), b'\xC9' + W(LOST), ('b', 0xF0, 'srch'),
-             b'\xA4\x00\xC8\xC8\xC0\x10\x00', ('b', 0x90, 'c'), ('lab', 'no'), ('j', 'end'), ('lab', 'srch')]
+             b'\xA4\x00\xC8\xC8\xC0\x10\x00', ('b', 0x90, 'c'), ('lab', 'no')] + ren + [('j', 'end'), ('lab', 'srch')]
     code += [b'\x9B\xDA\xA2\x00\x00', ('lab', 'p')]              # Y=이름, X=패턴
     for k in range(8): code += [b'\xB9' + W(k * 2) + b'\xDF' + L(d + k * 2), ('b', 0xD0, 'ne')]
     code += [('j', 'hit'), ('lab', 'ne'), b'\x8A\x18\x69\x20\x00\xAA\xE0' + W(len(data)), ('b', 0xB0, 'nf'), ('j', 'p'), ('lab', 'nf'), ('j', 'done'), ('lab', 'hit')]
