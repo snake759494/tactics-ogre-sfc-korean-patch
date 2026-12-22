@@ -14,7 +14,7 @@
 2. xdeltaUI 같은 도구로 xdelta를 적용합니다. (Patch = xdelta, Source File = 원본 롬, Output File = 새 파일명)
    - 명령줄:
      ```
-     xdelta3 -d -s "Tactics Ogre - Let Us Cling Together (Japan) (Rev 2).sfc" TacticsOgre_KO_v1.7.xdelta "Tactics Ogre - Let Us Cling Together (Korean).sfc"
+     xdelta3 -d -s "Tactics Ogre - Let Us Cling Together (Japan) (Rev 2).sfc" TacticsOgre_KO_v1.8.xdelta "Tactics Ogre - Let Us Cling Together (Korean).sfc"
      ```
 3. 만들어진 `.sfc` 를 에뮬레이터(Snes9x, bsnes, Mesen 등)에서 실행합니다. (롬이 4MB로 늘어납니다.)
 
@@ -23,15 +23,15 @@
 | 원본 롬 크기 | 3,145,728 바이트 |
 | 원본 롬 MD5 | `e60fef5d311e06ab16a127f1c7718958` |
 | 원본 롬 SHA-1 | `93e975f1e59004ba3da5646c57a721e8ff34b3a0` |
-| xdelta 크기 | 359,718 바이트 |
-| xdelta SHA-256 | `790cc0ac98d6c4efc433ff19c32a3152e493482d6034c6df0ed221cfe6991e86` |
+| xdelta 크기 | 359,661 바이트 |
+| xdelta SHA-256 | `b38e213d00982c56d7ccdbf8f26f6a4c40787cc3e0abc430ed1941bca63f3775` |
 | 결과 롬 크기 | 4,194,304 바이트 |
-| 결과 롬 MD5 | `08e249e15035c466e737eada2b3823d8` |
-| 결과 롬 SHA-256 | `f9b8575f215475efbf18039a5c9855ded4f0baa2a9f61e1f7b91a56e1a4f391e` |
+| 결과 롬 MD5 | `8b7b209d500f7493f2c8f2c08d1252db` |
+| 결과 롬 SHA-256 | `25e256a33a192f8aa3aaebb359c7b8272b0cb47b4ec1743a943751d2c7af09a4` |
 
 ## 주의
 - 원본에서 만든 **상태저장(세이브 스테이트)** 과 원본 세이브 파일(.srm)은 쓰지 마세요. 글자 코드가 달라 이름이 깨집니다. 새로 시작하세요.
-- 이전 버전(v1.1~v1.6)의 **세이브 파일(.srm)** 은 v1.7에서 그대로 이어서 쓸 수 있고, `•`로 깨져 저장된 캐릭터·기사단 이름도 불러올 때 복구됩니다. 상태저장은 이미 깨진 글자까지 저장되어 있으므로, 게임 안에서 저장한 뒤 불러오는 편이 안전합니다.
+- 이전 버전(v1.1~v1.7)의 **세이브 파일(.srm)** 은 v1.8에서 그대로 이어서 쓸 수 있고, `•`로 깨져 저장된 캐릭터·기사단 이름도 불러올 때 복구됩니다. 상태저장은 이미 깨진 글자까지 저장되어 있으므로, 게임 안에서 저장한 뒤 불러오는 편이 안전합니다.
 - xdelta는 압축하지 않은 형식입니다.
 
 ## 한글화 내용
