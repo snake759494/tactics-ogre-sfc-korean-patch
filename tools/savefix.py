@@ -5,7 +5,7 @@ from dis65 import l2p, p2l
 TBL = 0x9E8000; N = 1024; LOST = 0x1CC // 2   # 표에 없는 글자는 원본이 이 번호('・')로 바꾼다
 SLOTS = Path(__file__).resolve().parent.parent / 'data' / 'nameslots.json'
 PREFER = ('오토', '지크', '클라라')           # 깨진 꼴이 여러 이름과 겹칠 때 먼저 고르는 이름(제보 세이브로 확인된 부대원)
-RENAME = {'쥬눈': '주넌'}                     # 번역이 바뀐 동료 이름: 옛 세이브에 글자로 남은 이름을 불러올 때 바꾼다
+RENAME = {'쥬눈': '주넌', '셀리에': '세리에'}                     # 번역이 바뀐 동료 이름: 옛 세이브에 글자로 남은 이름을 불러올 때 바꾼다
 def apply(b, names, months=()):
     """names: 사전의 유닛 이름들(옛 세이브에서 깨진 이름 복구용), months: 생월별 기본 기사단 이름 15개"""
     r = b.rom; o = l2p(TBL)

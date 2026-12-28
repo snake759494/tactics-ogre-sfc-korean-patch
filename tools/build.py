@@ -109,6 +109,7 @@ class Builder:
             orig = S.text_bytes(i)
             trail = len(orig) - len(orig.rstrip(b'\x16'))  # 원문 끝 줄바꿈 수 유지
             trail = max(0, trail - max(0, t.rstrip('\n').count('\n') - orig.rstrip(b'\x16\x00').count(b'\x16')))   # 번역이 늘어난 만큼 줄인다(빈 쪽 방지)
+            if 1470 <= i < 1830: trail = min(trail, -(t.rstrip('\n').count('\n') + 1) % 6)      # 리포트는 6줄 쪽: 끝 줄바꿈이 새 쪽을 만들지 않게
             if 5575 <= i < 5607: trail = 0      # 힌트는 끝 줄바꿈이 빈 쪽을 만든다
             body = self.encode(t.rstrip('\n')) + b'\x16' * trail
             if orig.endswith(b'\x00') or True:

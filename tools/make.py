@@ -41,6 +41,9 @@ def pad_icon(i, t):
     elif (1360 <= i < 1480 or 1830 <= i < 5579) and any(l[:1] in ('「', '『') for l in ls):
         # 대사 창은 괄호와 관계없이 3줄마다 넘어간다. 괄호는 쪽 첫 줄(첫 쪽은 이름 다음 줄)에만 와야 한다
         ends = list(range(2, len(ls) - 1, 3)); lim = 19
+        # 내용이 6칸보다 좁은 창은 여는 그림의 양 끝 반원이 창 밖에 남는다(원본 엔진의 한계). 6칸이 되게 공백을 붙인다
+        b0 = 0 if ls[0][:1] in ('「', '『') else 1; w = max(map(cells, ls[b0:]))
+        if w < 6: ls[b0] += '　' * (6 - cells(ls[b0]))
         for k, l in enumerate(ls):
             if l[:1] in ('「', '『') and k % 3 and not (k == 1 and ls[0][:1] not in ('「', '『')): print('쪽 어긋남', i, k, l)
     else: return t, over
